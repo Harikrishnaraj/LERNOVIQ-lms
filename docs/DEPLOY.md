@@ -55,6 +55,7 @@ Wait until all four names resolve to the VPS before the first deploy; Caddy need
 | `PROD_SITE_HOST` | `lernoviq.com` |
 | `PROD_APP_HOST` | `lms.lernoviq.com` |
 | `PROD_CONTENT_HOST` | `content.lernoviq.com` |
+| `PROD_SUPABASE_HOST` | `supabase.lernoviq.com` (self-hosted Supabase API, ADR-047) |
 | `PROD_RESEND_FROM_EMAIL` | A sender on a domain verified in Resend (only if Resend is used) |
 | `PROD_CONTACT_NOTIFY_EMAIL` | Where enquiries are emailed (`support@lernoviq.com`) |
 | `PROD_HOSTINGER_MAIL_FROM` | `support@lernoviq.com` (sender for Hostinger Mail, ADR-044) |
@@ -63,6 +64,33 @@ Wait until all four names resolve to the VPS before the first deploy; Caddy need
 **Marketing site updates (ADR-046):** the site is the app's `src/app/(marketing)/` pages, deployed with the app on every push to `main`. The export folder `Lernoviq landing page design/export/website-v2` is the design reference only and is not deployed.
 
 **Supabase Auth** (step 4 below): Site URL `https://lms.lernoviq.com`; Redirect URLs `https://lms.lernoviq.com/**`.
+
+## Self-hosted Supabase (ADR-047)
+
+The Supabase stack lives in `/opt/supabase`, separate from this one. Go live in this order:
+
+1. **DNS:** A record `supabase` → VPS IP. Wait until it resolves.
+2. **Repository variable** `PROD_SUPABASE_HOST` = `supabase.lernoviq.com`.
+3. **Network:** `docker network create lernoviq-edge`, then attach the gateway in `/opt/supabase/docker-compose.private.yml` and run `sh run.sh recreate api-gw`:
+
+   ```yaml
+   services:
+     api-gw:
+       networks:
+         edge:
+           aliases: [supabase-gw]
+   networks:
+     edge:
+       name: lernoviq-edge
+       external: true
+   ```
+
+4. **Deploy** (push to `main`), then check that `https://supabase.lernoviq.com/auth/v1/health` answers and `https://supabase.lernoviq.com/` returns 404.
+5. **Supabase settings** in `/opt/supabase/.env`: `SUPABASE_PUBLIC_URL=https://supabase.lernoviq.com`, `API_EXTERNAL_URL=https://supabase.lernoviq.com/auth/v1`, `SITE_URL=https://lms.lernoviq.com`, `ADDITIONAL_REDIRECT_URLS=https://lms.lernoviq.com/**`, SMTP and Google. Recreate the stack.
+6. **Before real use:** remove the seed accounts, set up backups, and create the real admin.
+7. **Switch:** set the three `PROD_SUPABASE_*` secrets to the new instance and re-run the deploy. The URL is built into the image, so a restart alone is not enough.
+
+Never publish a Supabase port on `0.0.0.0`: Docker bypasses `ufw`.
 
 ## One-time setup
 

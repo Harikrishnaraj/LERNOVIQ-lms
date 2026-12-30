@@ -30,6 +30,11 @@ services:
       APP_HOST: ${APP_HOST:?APP_HOST is set by the deploy job}
       CONTENT_HOST: ${CONTENT_HOST:?CONTENT_HOST is set by the deploy job}
       SITE_HOST: ${SITE_HOST:?SITE_HOST is set by the deploy job}
+      # Unset = supabase.localhost, which nobody can reach from outside.
+      SUPABASE_HOST: ${SUPABASE_HOST:-supabase.localhost}
+    networks:
+      - default
+      - edge
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -54,6 +59,13 @@ services:
           curl -fsS -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/privacy-reminders || true
           echo
         done
+
+# Shared with the self-hosted Supabase gateway only (ADR-047). Created by the deploy job, so this stack
+# starts whether or not Supabase is running.
+networks:
+  edge:
+    name: lernoviq-edge
+    external: true
 
 volumes:
   caddy_data:
