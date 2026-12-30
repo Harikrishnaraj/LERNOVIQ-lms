@@ -457,3 +457,18 @@ Instructors' column grants on `course_versions.price_cents` and `currency` are r
 - Rollback: revert the Caddyfile, compose and CI changes (the export folder is still in the repo).
 
 **Status:** Accepted (user decision). Supersedes the static hosting in ADR-045.
+
+## ADR-047 — Self-Hosted Supabase on the VPS
+
+**Decision:** Production moves from the hosted Supabase project `modern-lms` to the self-hosted stack in `/opt/supabase` on the same VPS. It gets its own hostname (`PROD_SUPABASE_HOST`, `supabase.lernoviq.com`), served by the LMS stack's Caddy. Caddy reaches the Supabase gateway over a dedicated external Docker network, `lernoviq-edge`, under the alias `supabase-gw`. Only `/auth/v1/*`, `/rest/v1/*` and `/storage/v1/*` are public; the dashboard and every other path answer 404 and are reached through an SSH tunnel.
+
+**Reason:** User decision (2026-12-30): use the self-hosted instance online and avoid paying for the hosted project. The user states that all existing data is test data, so nothing is migrated.
+
+**Consequences:**
+- No Supabase bill, but backups, updates and uptime are ours. The app and its database share one server.
+- The two stacks stay separate. The deploy job creates `lernoviq-edge`, so the LMS starts even if Supabase is down.
+- The self-hosted release no longer grants new `public` tables to `anon`, `authenticated` and `service_role` by default, which the migrations rely on. Restore those default privileges before the first `supabase db push` on a new instance.
+- Google sign-in, SMTP, the site URL and redirect URLs are set in `/opt/supabase/.env`, not in a dashboard. Organization SSO (custom OIDC providers) must be checked on the self-hosted version.
+- Rollback: restore the three `PROD_SUPABASE_*` secrets and redeploy. Keep `modern-lms` until the new instance has proved itself.
+
+**Status:** Accepted (user decision). Not live until the steps in `docs/DEPLOY.md` are done.

@@ -40,3 +40,16 @@ www.{$SITE_HOST} {
 {$CONTENT_HOST} {
 	reverse_proxy app:3000
 }
+
+# Self-hosted Supabase (ADR-047), a separate stack in /opt/supabase on the same VPS. Only the APIs the
+# app uses are public. The dashboard (Studio), database admin API and everything else answer 404 here
+# and stay reachable through an SSH tunnel only.
+{$SUPABASE_HOST:supabase.localhost} {
+	@api path /auth/v1/* /rest/v1/* /storage/v1/*
+	handle @api {
+		reverse_proxy supabase-gw:8000
+	}
+	handle {
+		respond 404
+	}
+}
