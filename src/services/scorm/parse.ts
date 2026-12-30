@@ -29,8 +29,8 @@ export const MAX_ZIP_BYTES = 2048 * MB; // 2GB zip as uploaded
 const ALLOWED_EXTENSIONS = new Set([
   "html", "htm", "js", "css", "json", "xml", "xsd", "dtd",
   "png", "jpg", "jpeg", "gif", "svg", "webp", "ico",
-  "mp3", "mp4", "wav", "ogg", "webm",
-  "woff", "woff2", "ttf", "eot",
+  "mp3", "mp4", "m4a", "wav", "ogg", "webm", "vtt",
+  "woff", "woff2", "ttf", "otf", "eot",
   "txt", "csv", "pdf",
 ]);
 
@@ -40,8 +40,8 @@ const EXT_TO_MIME: Record<string, string> = {
   xsd: "application/xml", dtd: "application/xml-dtd",
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
   svg: "image/svg+xml", webp: "image/webp", ico: "image/x-icon",
-  mp3: "audio/mpeg", mp4: "video/mp4", wav: "audio/wav", ogg: "audio/ogg", webm: "video/webm",
-  woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", eot: "application/vnd.ms-fontobject",
+  mp3: "audio/mpeg", mp4: "video/mp4", m4a: "audio/mp4", vtt: "text/vtt", wav: "audio/wav", ogg: "audio/ogg", webm: "video/webm",
+  woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", eot: "application/vnd.ms-fontobject",
   txt: "text/plain", csv: "text/csv", pdf: "application/pdf",
 };
 
