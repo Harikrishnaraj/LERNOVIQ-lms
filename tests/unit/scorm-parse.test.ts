@@ -61,6 +61,21 @@ describe("validateAndExtractPackage", () => {
     await expect(validateAndExtractPackage(bytes)).rejects.toThrow(ScormValidationError);
   });
 
+  it("accepts captions, m4a audio and OpenType fonts", async () => {
+    const zip = await buildZip({
+      "imsmanifest.xml": MANIFEST_1_2,
+      "index.html": "<html></html>",
+      "media/film.vtt": "WEBVTT",
+      "media/call.m4a": "x",
+      "fonts/inter.otf": "x",
+    });
+    const pkg = await validateAndExtractPackage(zip);
+    const types = Object.fromEntries(pkg.files.map((f) => [f.path, f.contentType]));
+    expect(types["media/film.vtt"]).toBe("text/vtt");
+    expect(types["media/call.m4a"]).toBe("audio/mp4");
+    expect(types["fonts/inter.otf"]).toBe("font/otf");
+  });
+
   it("rejects a disallowed file extension", async () => {
     const zip = await buildZip({
       "imsmanifest.xml": MANIFEST_1_2,
