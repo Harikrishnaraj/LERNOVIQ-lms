@@ -11,6 +11,8 @@ This file records the current project state. It is intentionally different from 
 
 **Phase:** Phases 0–8 and most of Phase 12 complete; Phase 9 (Commerce), Phase 10 (AI) and Phase 11 (RAG) not started — 2026-10-06. Gap audit: `docs/audits/IMPLEMENTATION_GAP_AUDIT_2026-10-05.md`; RAG plan: `docs/RAG_PLAN.md`.
 
+**AI paused (user, 2026-12-31):** Phases 10 and 11 (T-200–T-205, T-220–T-225) are on hold. Do not start them until the user asks. The unfinished AI menu items (AI Tutor, AI Assistant, AI Management, Knowledge Base) were removed from `src/config/navigation.ts`, so their routes return 404. To resume, start from draft PR #7 (`claude/optimistic-ride-yka3w8`): put back AI Tutor (menu and `mobileBar`), AI Management and Knowledge Base, renumber its migrations and ADRs, and first teach it to read SCORM text, because the live course is a SCORM package.
+
 **Prototype review:** Completed for the supplied learner, instructor and admin prototypes.
 
 **Production implementation:** Learner, instructor, admin and org-admin portals run on real Supabase data; CI (check + 6 E2E shards on a local Supabase stack) is green. **Not deployed yet:** the VPS deploy job (ADR-036) is wired up but has never run. Every `main` run skips it because the repository secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `PROD_SUPABASE_URL`, `PROD_SUPABASE_ANON_KEY` and `PROD_SUPABASE_SERVICE_ROLE_KEY` are not set (checked 2026-10-07; see `docs/DEPLOY.md` §3).

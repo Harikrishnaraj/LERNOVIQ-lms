@@ -4,7 +4,6 @@ import {
   BarChart3,
   Bell,
   BookOpen,
-  Bot,
   Building2,
   Share2,
   CalendarDays,
@@ -29,7 +28,6 @@ import {
   ScrollText,
   Settings,
   ShieldAlert,
-  Sparkles,
   Star,
   UserCog,
   Users,
@@ -137,14 +135,6 @@ const learner: PortalNav = {
       label: "More",
       items: [
         {
-          label: "AI Tutor",
-          href: "/learner/ai-tutor",
-          icon: Sparkles,
-          description: "Ask questions grounded in your current course.",
-          task: "T-201",
-          accent: "ai",
-        },
-        {
           label: "My Progress",
           shortLabel: "Progress",
           href: "/learner/progress",
@@ -169,7 +159,7 @@ const learner: PortalNav = {
       ],
     },
   ],
-  mobileBar: ["/learner", "/learner/my-learning", "/learner/progress", "/learner/ai-tutor"],
+  mobileBar: ["/learner", "/learner/my-learning", "/learner/progress"],
 };
 
 /* ----------------------------- Instructor (dark sidebar, ADR-008) ----------------------------- */
@@ -288,14 +278,6 @@ const instructor: PortalNav = {
           icon: ListChecks,
           description: "Reusable questions you can pull into any assessment.",
           task: "T-101",
-        },
-        {
-          label: "AI Assistant",
-          href: "/instructor/ai",
-          icon: Sparkles,
-          description: "Draft outlines, objectives and quiz questions for review.",
-          task: "T-202",
-          accent: "ai",
         },
         {
           label: "Settings",
@@ -457,26 +439,6 @@ const admin: PortalNav = {
           icon: ShieldAlert,
           description: "Data-subject rights requests and their deadlines.",
           task: "T-286",
-        },
-      ],
-    },
-    {
-      label: "AI",
-      items: [
-        {
-          label: "AI Management",
-          href: "/admin/ai",
-          icon: Bot,
-          description: "Policies, usage and cost.",
-          task: "T-204",
-          accent: "ai",
-        },
-        {
-          label: "Knowledge Base",
-          href: "/admin/rag",
-          icon: Library,
-          description: "RAG documents and indexing status.",
-          task: "T-223",
         },
       ],
     },
