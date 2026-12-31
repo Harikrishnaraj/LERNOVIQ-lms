@@ -8,7 +8,7 @@ const dir = join(process.cwd(), "supabase", "migrations");
 const migrations = readdirSync(dir)
   .map((f) => readFileSync(join(dir, f), "utf8"))
   .join("\n");
-const backupWorkflow = readFileSync(join(process.cwd(), ".github", "workflows", "backup.yml"), "utf8");
+const backupScript = readFileSync(join(process.cwd(), "deploy", "lernoviq-backup.sh"), "utf8");
 
 describe("retention schedule", () => {
   it("covers tables, buckets, server logs, exports, backups and vendor tools", () => {
@@ -28,9 +28,9 @@ describe("retention schedule", () => {
     for (const fn of fns) expect(migrations, fn).toContain(`function public.${fn}()`);
   });
 
-  it("keeps the backup retention in step with the workflow", () => {
-    expect(backupWorkflow).toContain("retention-days: 30");
-    expect(doc).toContain("retention-days: 30");
+  it("keeps the backup retention in step with the backup script", () => {
+    expect(backupScript).toContain("--keep-within 30d");
+    expect(doc).toContain("--keep-within 30d");
   });
 
   it("gives every table row a status and never claims compliance", () => {

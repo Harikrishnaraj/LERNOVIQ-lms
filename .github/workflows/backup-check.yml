@@ -1,0 +1,40 @@
+name: Backup check
+
+# T-249, ADR-048. The backup itself runs on the VPS (deploy/lernoviq-backup.sh). This job turns red,
+# and GitHub emails whoever last edited the schedule below, when the last complete backup is too old.
+# What to do then: docs/RUNBOOKS.md. Never upload a dump from here: this repository is public, so
+# anyone signed in to GitHub can download its workflow artifacts.
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # six hours after the nightly backup
+  workflow_dispatch: {}
+  pull_request: # so a change to this check runs before it is merged
+    paths: [.github/workflows/backup-check.yml]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Last backup is less than 26 hours old
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          # Strip Windows line endings a pasted secret may carry; ssh rejects a key with CR.
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" > ~/.ssh/known_hosts 2> /dev/null
+          last=$(ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$VPS_USER@$VPS_HOST" cat /var/lib/lernoviq-backup/last-success)
+          hours=$(( ($(date +%s) - $(date -d "${last:-1970-01-01}" +%s)) / 3600 ))
+          echo "Last complete backup: $last ($hours hours ago)"
+          # Not "-ge 26": an empty or unreadable time must fail too.
+          [ "$hours" -lt 26 ] || {
+            echo "::error::The nightly backup has stopped. See 'When Backup check is red' in docs/RUNBOOKS.md."
+            exit 1
+          }

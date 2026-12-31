@@ -301,8 +301,8 @@ one organisation; **learner** is the default account.
   `scorm-packages`, `scorm-uploads`, `report-exports`) are private.
 - **Storage:** Supabase Storage buckets listed above.
 - **Retention and deletion:** removed when the owning record is deleted for most buckets; account deletion
-  removing a user's files from storage is not verified: gap. Storage objects are not in the database backup
-  (`docs/RUNBOOKS.md`).
+  removing a user's files from storage is not verified: gap. Uploaded files are also in the nightly
+  backup for 30 days (`docs/RUNBOOKS.md`).
 - **Subject rights:** the export lists metadata, not file contents.
 - **Security controls:** upload type and size checks, signed links, private buckets, expiry for library
   resources.
@@ -314,8 +314,8 @@ one organisation; **learner** is the default account.
 
 - **Data:** data passed to vendors in order to run the service: account data and learning data held by
   Supabase; application hosting on a Hostinger VPS (ADR-045); email through Hostinger Mail or Resend (ADR-044);
-  Google sign-in; GitHub Actions holds the weekly database backup artifact (30 days, contains all personal
-  data in the database). No payment provider is connected yet (Dodo Payments is planned, T-180); no error
+  Google sign-in. The VPS also holds the nightly encrypted backups (30 days, all personal data in the database
+  and uploads). No payment provider is connected yet (Dodo Payments is planned, T-180); no error
   tracker is configured (errors go to structured logs only).
 - **Data subjects:** everyone whose data is in the categories above.
 - **Purpose:** hosting, authentication, email, backup.
@@ -323,11 +323,12 @@ one organisation; **learner** is the default account.
   **Requires Legal Decision.**
 - **Controller / processors:** controller as above; the vendors are processors, which needs a data
   processing agreement with each. Which agreements exist is not recorded: **Requires Legal Decision.**
-- **Access roles and organisation boundary:** administrators with vendor console access; GitHub repository
-  access for the backup artifact.
+- **Access roles and organisation boundary:** administrators with vendor console access; root access to
+  the VPS for the backups.
 - **Storage:** vendor systems. Regions are not recorded.
-- **Retention and deletion:** backup artifacts 30 days; others per vendor. Deleting a person's data from
-  backups is not possible one record at a time: documented in `docs/RETENTION.md`.
+- **Retention and deletion:** backups 30 days, up to 45 inside Hostinger's copies of the server; others per
+  vendor. Deleting a person's data from backups is not possible one record at a time: documented in
+  `docs/RETENTION.md`.
 - **Subject rights:** requests that involve vendor-held data are handled by the controller through T-286.
 - **Security controls:** vendor access control and secrets handling (`docs/SECURITY.md` section 14).
 - **Audit logs:** none for vendor consoles in the repository.

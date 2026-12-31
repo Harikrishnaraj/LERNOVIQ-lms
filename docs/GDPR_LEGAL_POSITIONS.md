@@ -138,7 +138,7 @@ Nothing exists today. Minimum procedure to adopt:
 2. Name the privacy lead, the breach owner (§5), and the EU and UK representatives (§1).
 3. Sign vendor DPAs; finalise the customer DPA with SCCs (§2, §4); complete the transfer impact assessment.
 4. Close the engineering gaps: storage deletion with the account, full data export, tracked requests for
-   visitors, overdue reminders, and backups (`SUPABASE_DB_URL` secret).
+   visitors, overdue reminders, and a daily backup copy off the server.
 5. Complete the monitoring DPIA before the first employer customer.
 
 ## Approvals needed
