@@ -191,7 +191,7 @@ function LearnerBottomBar({ onOpenMore }: { onOpenMore: () => void }) {
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid auto-cols-fr grid-flow-col">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = item.href === active;
