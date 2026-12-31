@@ -471,4 +471,4 @@ Instructors' column grants on `course_versions.price_cents` and `currency` are r
 - Google sign-in, SMTP, the site URL and redirect URLs are set in `/opt/supabase/.env`, not in a dashboard. Organization SSO (custom OIDC providers) must be checked on the self-hosted version.
 - Rollback: restore the three `PROD_SUPABASE_*` secrets and redeploy. Keep `modern-lms` until the new instance has proved itself.
 
-**Status:** Accepted (user decision). Not live until the steps in `docs/DEPLOY.md` are done.
+**Status:** Accepted (user decision). Live since 2026-12-30.

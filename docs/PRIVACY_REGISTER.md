@@ -13,9 +13,11 @@ platform is GDPR compliant; see `docs/PRIVACY_GAP_REGISTER.md` for what is still
   representative, if one is needed, are **Requires Legal Decision**.
 - **Breach-response owner** is not assigned anywhere in the repository. It is **Requires Legal Decision** for
   every category until the company names one.
-- **International transfers**: the Supabase project region, the Hostinger VPS location and the vendors' own
-  sub-processors are not recorded in the repository. Every category is **Requires Legal Decision** on
-  transfers until the regions and the data-processing agreements are checked.
+- **Processors since 2026-12-30** (ADR-047): Supabase is software we run on our own Hostinger VPS, so wherever this
+  register names Supabase as a processor, read Hostinger. Email is Zoho Mail.
+- **International transfers**: the Hostinger VPS and Zoho Mail are in India; Hostinger's weekly server backups are in
+  Kuala Lumpur, Malaysia. The vendors' own sub-processors are not recorded. Every category is **Requires Legal
+  Decision** on transfers until the data-processing agreements are checked.
 - Rights handling today: export is self-service (`/privacy/export`, `src/features/privacy/account.ts`);
   deletion is self-service with a 30-day grace period (`20260928050000_account_privacy.sql`); correction of
   profile fields is self-service in Settings. Restriction and objection have no tool yet; they are handled by
