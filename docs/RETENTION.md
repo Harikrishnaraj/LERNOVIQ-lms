@@ -55,12 +55,12 @@ checked by `tests/unit/retention.test.ts`.
 
 | Backup | Period | Enforced by | Status |
 | --- | --- | --- | --- |
-| Weekly database dump (GitHub Actions artifact, `.github/workflows/backup.yml`, Sundays 05:00 UTC) | 30 days (`retention-days: 30`) | GitHub artifact expiry | Implemented once the `SUPABASE_DB_URL` secret is set |
-| Supabase platform backups | Per the Supabase plan | Supabase | Per vendor |
-| Storage buckets | Not backed up | none | Gap |
+| Nightly snapshot of the database, storage buckets and Supabase settings, encrypted on the VPS (`deploy/lernoviq-backup.sh`) | 30 days (`--keep-within 30d`) | the same script | Implemented |
+| Hostinger's weekly copy of the whole server | the two newest | Hostinger | Per vendor |
+| Daily copy off the server | none yet | none | Gap |
 
 A person's data cannot be removed from a backup one record at a time. A deleted account stays in a backup until
-that backup expires (at most 30 days for the weekly dump), and a restore must re-apply deletions made since.
+that backup expires (at most 30 days for the nightly snapshot), and a restore must re-apply deletions made since.
 Whether this is acceptable is **Requires Legal Decision**.
 
 ## 6. Vendor tools
@@ -71,6 +71,6 @@ Whether this is acceptable is **Requires Legal Decision**.
 | Hostinger VPS (ADR-045) | application logs | host log rotation | Proposed |
 | Hostinger Mail or Resend (ADR-044) | recipient address and message while delivering | per vendor | Per vendor |
 | Google sign-in | sign-in identity | per Google; removed from our side with the account | Per vendor |
-| GitHub Actions | the weekly backup artifact | 30 days | Implemented |
+| GitHub Actions | no personal data: the backup check reads only the time of the last backup | n/a | Not Applicable |
 | Dodo Payments | not connected yet (T-180) | to be decided before it is connected | Not Applicable |
 | Error tracking | none configured | n/a | Not Applicable |

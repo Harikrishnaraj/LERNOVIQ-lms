@@ -472,3 +472,16 @@ Instructors' column grants on `course_versions.price_cents` and `currency` are r
 - Rollback: restore the three `PROD_SUPABASE_*` secrets and redeploy. Keep `modern-lms` until the new instance has proved itself.
 
 **Status:** Accepted (user decision). Not live until the steps in `docs/DEPLOY.md` are done.
+
+## ADR-048 — Nightly Backups on the VPS with restic
+
+**Decision:** A root cron job on the VPS (`deploy/lernoviq-backup.sh`) saves the database, its roles, the uploaded files and the Supabase settings every night as one encrypted restic snapshot in `/var/backups/lernoviq/restic`, kept for 30 days. The "Database backup" GitHub workflow is removed. A small "Backup check" workflow takes its place and fails once the last complete backup is 26 hours old.
+
+**Reason:** Postgres now listens on localhost only (ADR-047), so GitHub cannot reach it; the old workflow had failed all 12 of its runs. This repository is also public, so anyone signed in to GitHub could have downloaded a dump uploaded as a workflow artifact. restic was chosen over plain copies because uploads keep their content type in extended attributes, and because unchanged course files are stored once however many nights are kept. The user approved the setup on 2026-12-31.
+
+**Consequences:**
+- The backups share a disk with the data they protect. Only Hostinger's weekly copy of the whole server leaves it, so losing the server can cost up to a week. A `restic copy` to a second place closes this gap once the user picks one.
+- `lernoviq-restore-test` proves a restore in a container without network access; run it after every Supabase upgrade. Its first run showed that one role is created by the Realtime service and not by the database image, which is why roles are dumped separately.
+- Deploys do not copy the two scripts to the server; `docs/RUNBOOKS.md` has the commands.
+
+**Status:** Accepted (user decision). Running since 2026-12-31.

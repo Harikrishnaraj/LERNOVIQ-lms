@@ -1,90 +1,127 @@
 # Operational Runbooks
 
-## Backup and recovery (T-249, F-948, SECURITY.md §24)
+## Backup and recovery (T-249, F-948, SECURITY.md §24, ADR-048)
 
-### Current posture
+### What is backed up
 
-This project's Supabase project (`ctrizucnfaqescligsuu`, organization plan: **Free**) does not get
-Supabase's automated daily backups or Point-in-Time Recovery — both are Pro-plan features
-([Supabase docs](https://supabase.com/docs/guides/platform/backups)). Supabase's own guidance for
-Free-plan projects is to run manual exports and keep an off-site copy. This runbook documents that
-process for this project. If the project is ever upgraded to Pro, prefer Supabase's built-in daily
-backups / PITR (Dashboard → Database → Backups) over this workflow, and keep this one as a second,
-independent copy rather than the only one.
+Production runs on the self-hosted Supabase in `/opt/supabase` on the VPS (ADR-047). Every night at 21:00 UTC
+(02:30 in India) cron runs `deploy/lernoviq-backup.sh` as root. It saves one encrypted
+[restic](https://restic.net) snapshot of:
 
-**Schema** is already backed up and version-controlled: every schema change is a file under
-`supabase/migrations/`, committed to git. **Data** is backed up by `.github/workflows/backup.yml`,
-a scheduled `pg_dump` (see setup below). **Storage objects** (course videos, thumbnails, lesson
-attachments, submissions, resource library, SCORM packages) are not covered by either — Supabase's
-own database backups explicitly exclude Storage objects, and this project has no separate object
-backup yet. See "Object storage" below.
+- the whole database and its roles;
+- every uploaded file, with the content type stored beside it;
+- the Supabase settings: `.env`, the compose files and the Vault key.
 
-### One-time setup: the `SUPABASE_DB_URL` secret
+| Question | Answer |
+| --- | --- |
+| Where? | `/var/backups/lernoviq/restic` on the VPS, readable by root only |
+| How long? | 30 days, as the public privacy page states |
+| Encryption key? | `/root/.lernoviq-backup-key` on the VPS. Without it no snapshot can be opened |
+| Off the server? | **Gap:** only Hostinger's own weekly copy of the whole server (it keeps the two newest), so losing the server can cost up to a week of data |
+| Restore tested? | 2026-12-31: tables, schema, roles and files identical to the live system |
 
-The backup workflow needs the project's **direct** (not pooled) Postgres connection string as a
-GitHub Actions repository secret:
+The LMS itself needs no backup: every deploy sends its image and settings from GitHub.
 
-1. Supabase Dashboard → this project → **Settings → Database → Connection string** → **URI** tab.
-   Use the **direct connection** (port `5432`), not the "Transaction pooler" (`6543`) one —
-   `pg_dump` needs session-level behavior the pooler doesn't support.
-2. GitHub → this repo → **Settings → Secrets and variables → Actions** → **New repository secret**
-   → name it `SUPABASE_DB_URL`, paste the connection string (with the database password filled in).
-3. The workflow then runs automatically every Sunday, and can also be triggered manually from the
-   **Actions** tab (`Database backup` → **Run workflow**).
-
-Until that secret is set, the workflow runs on schedule but fails loudly (a red run in the Actions
-tab) rather than silently skipping, so a missing backup is visible rather than silent.
-
-### Restoring data from a backup
-
-1. Download the `lernoviq-lms-db-backup-<run-id>` artifact from the relevant workflow run (Actions
-   tab → the run → Artifacts), or use one downloaded and stored off-platform.
-2. Restore into a project with the schema already in place (a fresh project after step "Restoring
-   the schema" below, or the existing project in a genuine recovery scenario):
-   ```bash
-   pg_restore --dbname="$SUPABASE_DB_URL" --clean --if-exists lernoviq-lms-backup.dump
-   ```
-   `--clean --if-exists` drops existing objects before recreating them, so this is safe to run
-   against a project that already has the schema (from migrations) but stale or no data.
-3. Custom roles' passwords are never included in a backup (matches Supabase's own daily-backup
-   behavior) — this project doesn't define any custom Postgres roles beyond Supabase's own, so
-   there is nothing to reset here.
-
-**Not yet tested live end-to-end in this session** — the person operating this project chose to
-document the procedure rather than have an agent session spin up and tear down a real Supabase
-project to rehearse it (a temporary but real cloud resource). Before relying on this runbook in a
-genuine incident, run it once against a scratch project to confirm the exact commands above work
-as written.
-
-### Restoring the schema
-
-The full schema is reproducible from scratch on any empty Postgres 17 database (a fresh Supabase
-project, or `supabase start` locally):
+### Commands (as root on the VPS)
 
 ```bash
-supabase link --project-ref <target-project-ref>
-supabase db push   # applies every file in supabase/migrations/, in filename order
+lernoviq-backup                      # back up now, for example before a bulk change
+journalctl -t lernoviq-backup -n 20  # what the last nightly runs did
+lernoviq-restore-test                # back up, restore into a throwaway container, compare with the live system
 ```
 
-Equivalently, apply each file in `supabase/migrations/` in filename order via `psql` or the
-Supabase MCP `apply_migration` tool if the CLI isn't available. Every migration in this repo was
-written and applied incrementally in that same order during development, which is the same
-sequence a from-scratch restore replays — the strongest evidence available that it works is that
-it already has, once per migration, throughout this project's history. A dedicated from-empty
-replay (creating a temporary project purely to prove this) was considered and declined for this
-task (see above) — this remains the one part of T-249 recommended for an explicit rehearsal before
-depending on it in a real incident.
+Run `lernoviq-restore-test` after every Supabase upgrade, at a quiet time: it only reads the live system, but
+rows that people change while it runs are reported as different.
 
-### Object storage
+To use restic directly, first tell it where the snapshots are:
 
-SECURITY.md §24 also asks for a backup/retention strategy for critical object storage
-(`course-videos`, `course-thumbnails`, `lesson-assets`, `assignment-submissions`,
-`resource-library`, `scorm-packages`, `avatars`). This project does not yet have one. The
-recommended approach, not yet implemented: a scheduled job (e.g. a second GitHub Actions workflow)
-using `rclone` or the Supabase CLI (`supabase storage cp -r ...`) to mirror each bucket to a
-separate object store (an S3-compatible bucket, or another Supabase Storage project). This needs
-its own credentials/decision from whoever operates the project and was out of scope for this pass
-— recorded here rather than silently left undocumented.
+```bash
+export RESTIC_REPOSITORY=/var/backups/lernoviq/restic RESTIC_PASSWORD_FILE=/root/.lernoviq-backup-key
+restic snapshots
+```
+
+### When Backup check is red
+
+`.github/workflows/backup-check.yml` reads the time of the last complete backup every day and fails once it is
+26 hours old. Find the cause with `journalctl` (above), run `lernoviq-backup`, then re-run the check. GitHub
+pauses scheduled workflows in a public repository after 60 days without activity; switch it back on in the
+Actions tab.
+
+### Getting back one deleted item
+
+Unpack a snapshot from before the deletion beside the live system and take what you need. Replace `latest` with
+an ID from `restic snapshots`:
+
+```bash
+restic restore latest --target /root/restore
+# The rows of one table, as text:
+docker exec -i supabase-db pg_restore --data-only --schema=public --table=courses -f - \
+  < /root/restore/var/backups/lernoviq/postgres.dump
+# Uploaded files: copy them with cp -a, which keeps the content type
+ls /root/restore/opt/supabase/volumes/storage/stub/stub
+rm -r /root/restore # when finished: it holds personal data
+```
+
+### Restoring everything
+
+**This replaces all live data.** If the database still answers, run `lernoviq-backup` first so that nothing is lost
+for good. Then pick the snapshot from *before* the problem in `restic snapshots` and use its ID below in place of
+`latest`, which may now hold the damage.
+
+On a **new server**, install Docker and restic, put the `restic` folder and the key back at the paths above, then:
+
+```bash
+restic restore latest --target /
+docker network create lernoviq-edge
+cd /opt/supabase && docker compose up -d --wait db
+```
+
+On the **existing server**, unpack only the database and the uploads, and stop everything except the database:
+
+```bash
+restic restore latest --target / --include /var/backups/lernoviq --include /opt/supabase/volumes/storage
+cd /opt/supabase && docker compose stop $(docker compose config --services | grep -vx db)
+```
+
+Then, in both cases:
+
+```bash
+dump=/var/backups/lernoviq
+docker exec supabase-db psql -U supabase_admin -d template1 -c 'drop database postgres with (force)'
+docker exec -i supabase-db psql -U supabase_admin -d template1 < $dump/roles.sql # "already exists" is expected
+docker exec -i supabase-db pg_restore -U supabase_admin -d template1 --create --exit-on-error < $dump/postgres.dump
+rm $dump/roles.sql $dump/postgres.dump
+sh run.sh start
+```
+
+Finish by repeating the account deletions made since the snapshot (`docs/RETENTION.md` §5). On a new server, also
+point DNS at it and deploy the LMS (`docs/DEPLOY.md`).
+
+### Rebuilding the schema only
+
+`supabase db push` replays every file in `supabase/migrations/` on an empty instance. A new self-hosted instance
+needs the older default privileges first (ADR-047).
+
+### Installing the backup on a new server
+
+As root on the server, with the two variables above exported. Create a key only if there are no snapshots to
+restore; the old ones cannot be opened with a new key.
+
+```bash
+apt-get install restic
+install -d -m 700 /var/backups/lernoviq
+(umask 077; openssl rand -base64 32 > /root/.lernoviq-backup-key)
+restic init
+echo '0 21 * * * root systemd-cat -t lernoviq-backup /usr/local/sbin/lernoviq-backup' > /etc/cron.d/lernoviq-backup
+```
+
+From this repository. Deploys do not copy these two files, so repeat this after changing one:
+
+```bash
+scp deploy/lernoviq-backup.sh root@<vps>:/usr/local/sbin/lernoviq-backup
+scp deploy/lernoviq-restore-test.sh root@<vps>:/usr/local/sbin/lernoviq-restore-test
+ssh root@<vps> chmod 755 /usr/local/sbin/lernoviq-backup /usr/local/sbin/lernoviq-restore-test
+```
 
 ## Personal-data breach response (T-301, F-450, GDPR Art. 33–34, DPDP Act s.8(6))
 
@@ -117,7 +154,7 @@ The legal positions behind these steps are in `docs/GDPR_LEGAL_POSITIONS.md` §5
    started, when we became aware, how it was found.
 3. **Contain.** As needed: rotate the exposed keys (`docs/DEPLOY.md` secrets), suspend affected accounts in
    Admin → Users, revoke content-server licences, take a fresh backup before restoring
-   (see "Restoring data from a backup" above).
+   (see "Restoring everything" above).
 4. **Assess the risk.** Note the data categories (`docs/PRIVACY_REGISTER.md`), whether it was encrypted,
    and the likely effect on people. Decide whether each notice in the clock table is required, and why.
 5. **Notify.** Send the notices that apply, inside their deadlines. If facts are still missing at 72 hours,
