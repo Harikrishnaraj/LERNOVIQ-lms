@@ -41,7 +41,7 @@ const SECTIONS: LegalSection[] = [
           head={["Data", "Examples", "Why we use it", "Legal basis"]}
           rows={[
             ["Account and profile", "Name, email, photo, bio, role", "Create and run your account; put your name on certificates", "Contract"],
-            ["Sign-in and security", "Password (stored encrypted), two-factor settings, sign-in times, IP address, browser", "Keep your account safe and detect misuse", "Contract; legitimate interests"],
+            ["Sign-in and security", "Password (stored as a one-way hash), two-factor settings, sign-in times, IP address, browser", "Keep your account safe and detect misuse", "Contract; legitimate interests"],
             ["Learning activity", "Courses joined, lessons completed, time spent, quiz answers and scores", "Deliver courses, track progress, award completion", "Contract"],
             ["Certificates", "Certificate number, course, date, your name", "Issue certificates and let others check they are genuine", "Contract; legitimate interests"],
             ["Your content", "Assignments, uploaded files, discussion posts, messages", "Let you submit work and take part in courses", "Contract"],
@@ -84,16 +84,20 @@ const SECTIONS: LegalSection[] = [
         <LegalTable
           head={["Provider", "What they do", "Location"]}
           rows={[
-            ["Supabase", "Database, sign-in and file storage", "Mumbai, India"],
-            ["Hostinger", "Hosts the application and website", "[location]"],
-            ["[Resend or Hostinger Mail]", "Sends account and course emails", "[location]"],
+            ["Hostinger", "Hosts the website, the learning platform, its database and uploaded files", "India; weekly server backups in Malaysia"],
+            ["Zoho Mail", "Sends and receives our email", "India"],
           ]}
         />
+        <p>
+          If you choose to sign in with Google, Google tells us your name, email address and profile picture, and
+          handles the sign-in under its own privacy policy.
+        </p>
         <p>We also share data when the law requires it, or to protect our users and platform.</p>
         <p>
-          International transfers: your data is stored in India. If you are in the EU or UK, India does not have an
-          adequacy decision, so we protect transfers with the European Commission&rsquo;s Standard Contractual Clauses
-          and the UK transfer addendum, plus encryption in storage and in transit. [Confirm after legal review.]
+          International transfers: your data is stored in India, and weekly server backups are kept in Malaysia. If
+          you are in the EU or UK, neither country has an adequacy decision, so we protect transfers with the European
+          Commission&rsquo;s Standard Contractual Clauses and the UK transfer addendum, plus encryption in transit.
+          [Confirm after legal review.]
         </p>
       </>
     ),
@@ -107,12 +111,12 @@ const SECTIONS: LegalSection[] = [
           head={["Data", "How long"]}
           rows={[
             ["Your account and learning records", "While your account is open; deleted 30 days after you ask us to delete it"],
-            ["Certificate verification record", "[7 years, so certificates can still be checked; to be confirmed]"],
+            ["Certificate verification record", "While your account is open; deleted with your account"],
             ["Sign-in history", "12 months"],
             ["Website enquiries", "24 months"],
             ["Downloaded admin reports", "30 days"],
             ["Activity records", "2 years"],
-            ["Backups", "30 days"],
+            ["Backups", "Up to 45 days"],
           ]}
         />
         <p>We may keep specific data longer only when the law requires it or for an active legal claim.</p>
@@ -154,9 +158,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Security: data is encrypted in transit and in storage. Access is limited by role, administrators must use
-          two-factor sign-in, and administrator actions are logged. If a breach puts your data at risk, we will tell
-          you and the relevant authorities as the law requires.
+          Security: data is encrypted in transit, and passwords are stored only as one-way hashes. Access is limited by
+          role, administrators must use two-factor sign-in, and administrator actions are logged. If a breach puts your
+          data at risk, we will tell you and the relevant authorities as the law requires.
         </p>
         <p>
           Cookies: we use only the cookies needed to keep you signed in and to protect the site. We do not use

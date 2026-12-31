@@ -11,12 +11,13 @@ decision and the approver in the "Decision" line; only then update the registers
 §8 are met. The biggest open items are the privacy notice (none is published), the transfer mechanism for
 data hosted in India, and the processor terms with employer customers.
 
-Facts this draft relies on (checked 2026-11-02):
+Facts this draft relies on (checked 2026-12-31, after the database move in ADR-047):
 
 - Controller: Lernoviq AI Technologies Private Limited, India. No EU/UK establishment.
-- Database, auth and storage: Supabase project in **ap-south-1 (Mumbai)**.
-- Application server: Hostinger VPS (location to be confirmed).
-- Email: Resend or Hostinger Mail, depending on configuration.
+- Application, database, auth and storage: one Hostinger VPS in **India**. Supabase is now software we run
+  ourselves, not a processor. Hostinger keeps its weekly server backups in **Kuala Lumpur, Malaysia**.
+- Email: Zoho Mail, India data centre.
+- Encryption: in transit. Encryption at rest is not confirmed since the move, so the notice no longer claims it.
 - No advertising or analytics trackers on the public site.
 
 ## 1. Which laws apply
@@ -43,8 +44,8 @@ before the first EU/UK customer goes live.
 | Account security, fraud prevention, audit logs, billing | Controller (own purposes) | n/a | Disclosed in the notice |
 
 **Position:** sign a standard Data Processing Addendum with every employer and content-server customer. It
-must cover the Art. 28 items: instructions, confidentiality, security, sub-processors (Supabase,
-Hostinger, the mail provider) with notice of changes, help with rights requests, breach notice within
+must cover the Art. 28 items: instructions, confidentiality, security, sub-processors (Hostinger,
+Zoho Mail) with notice of changes, help with rights requests, breach notice within
 **48 hours**, deletion at contract end within **30 days**, and audit by report.
 
 **Decision:** ______
@@ -82,8 +83,8 @@ needs a transfer mechanism.
 | --- | --- | --- |
 | Employer (EU, controller) → LERNOVIQ (India, processor) | EU SCCs 2021, Module 2; UK IDTA or Addendum | Attach to the DPA in §2 |
 | Individual EU learner → LERNOVIQ (India, controller) | Art. 3(2) direct collection; no transfer under EDPB Guidelines 05/2021 | Disclose the location in the notice |
-| LERNOVIQ → Supabase, Hostinger, mail provider | Their DPAs and SCCs (Module 3 where we are processor) | Sign each vendor's DPA; record the regions |
-| All transfers | Transfer impact assessment for India | Cover government access under Indian law, and the encryption at rest and in transit already in place |
+| LERNOVIQ → Hostinger (India, backups in Malaysia), Zoho Mail (India) | Their DPAs and SCCs (Module 3 where we are processor) | Sign each vendor's DPA; record the regions |
+| All transfers | Transfer impact assessment for India and Malaysia | Cover government access under each country's law, and the encryption in transit already in place |
 
 **Position:** sign vendor DPAs, attach SCCs to customer DPAs, and complete one India transfer impact
 assessment. Offer an EU-hosted database later if large EU customers require it.
