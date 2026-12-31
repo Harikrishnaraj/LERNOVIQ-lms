@@ -56,12 +56,14 @@ checked by `tests/unit/retention.test.ts`.
 | Backup | Period | Enforced by | Status |
 | --- | --- | --- | --- |
 | Nightly snapshot of the database, storage buckets and Supabase settings, encrypted on the VPS (`deploy/lernoviq-backup.sh`) | 30 days (`--keep-within 30d`) | the same script | Implemented |
-| Hostinger's weekly copy of the whole server | the two newest | Hostinger | Per vendor |
+| Hostinger's weekly copy of the whole server, with the nightly snapshots on it | the two newest, about 14 days each | Hostinger | Per vendor |
 | Daily copy off the server | none yet | none | Gap |
 
-A person's data cannot be removed from a backup one record at a time. A deleted account stays in a backup until
-that backup expires (at most 30 days for the nightly snapshot), and a restore must re-apply deletions made since.
-Whether this is acceptable is **Requires Legal Decision**.
+A person's data cannot be removed from a backup one record at a time. A deleted account stays in the nightly
+snapshots for 30 days. Hostinger's copies of the server contain those snapshots and live about 14 days each, so
+the last trace can survive for up to 45 days. The public privacy page says 30 days: either it changes to 45, or the
+nightly period drops to 14 days. A restore must re-apply deletions made since. Whether this is acceptable is
+**Requires Legal Decision**.
 
 ## 6. Vendor tools
 

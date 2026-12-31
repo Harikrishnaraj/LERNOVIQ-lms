@@ -326,8 +326,9 @@ one organisation; **learner** is the default account.
 - **Access roles and organisation boundary:** administrators with vendor console access; root access to
   the VPS for the backups.
 - **Storage:** vendor systems. Regions are not recorded.
-- **Retention and deletion:** backups 30 days; others per vendor. Deleting a person's data from
-  backups is not possible one record at a time: documented in `docs/RETENTION.md`.
+- **Retention and deletion:** backups 30 days, up to 45 inside Hostinger's copies of the server; others per
+  vendor. Deleting a person's data from backups is not possible one record at a time: documented in
+  `docs/RETENTION.md`.
 - **Subject rights:** requests that involve vendor-held data are handled by the controller through T-286.
 - **Security controls:** vendor access control and secrets handling (`docs/SECURITY.md` section 14).
 - **Audit logs:** none for vendor consoles in the repository.

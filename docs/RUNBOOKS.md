@@ -15,7 +15,7 @@ Production runs on the self-hosted Supabase in `/opt/supabase` on the VPS (ADR-0
 | Question | Answer |
 | --- | --- |
 | Where? | `/var/backups/lernoviq/restic` on the VPS, readable by root only |
-| How long? | 30 days, as the public privacy page states |
+| How long? | 30 days. Hostinger's copies of the server keep them up to two weeks longer (`docs/RETENTION.md` §5) |
 | Encryption key? | `/root/.lernoviq-backup-key` on the VPS. Without it no snapshot can be opened |
 | Off the server? | **Gap:** only Hostinger's own weekly copy of the whole server (it keeps the two newest), so losing the server can cost up to a week of data |
 | Restore tested? | 2026-12-31: tables, schema, roles and files identical to the live system |
