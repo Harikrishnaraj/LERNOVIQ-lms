@@ -116,7 +116,7 @@ const SECTIONS: LegalSection[] = [
             ["Website enquiries", "24 months"],
             ["Downloaded admin reports", "30 days"],
             ["Activity records", "2 years"],
-            ["Backups", "30 days"],
+            ["Backups", "Up to 45 days"],
           ]}
         />
         <p>We may keep specific data longer only when the law requires it or for an active legal claim.</p>
