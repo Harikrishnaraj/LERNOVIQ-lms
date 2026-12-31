@@ -79,7 +79,13 @@ describe("signInWithGoogle", () => {
 });
 
 describe("auth callback", () => {
-  const req = (qs: string) => new NextRequest(new URL(`/auth/callback?${qs}`, "https://app.example.com"));
+  // Behind the production proxy request.url carries the container's own address, so a redirect built
+  // from it sends people to https://0.0.0.0:3000. Every target must be a path on the current site.
+  const location = (qs: string): Promise<string> =>
+    callback(new NextRequest(new URL(`/auth/callback?${qs}`, "https://0.0.0.0:3000"))).then(
+      () => "no redirect",
+      (e: Error) => e.message.replace("REDIRECT:", ""),
+    );
 
   beforeEach(() => {
     exchangeMock.mockReset();
@@ -89,34 +95,34 @@ describe("auth callback", () => {
   it("joins a Google user to their organization, then sends them to their portal", async () => {
     exchangeMock.mockResolvedValue({ data: { user: { id: "u1", identities: [{ provider: "google" }] } }, error: null });
     rpcMock.mockResolvedValue({ data: { result: "joined", organization_id: "o1" }, error: null });
-    const res = await callback(req("code=abc&sso=google"));
+    const res = await location("code=abc&sso=google");
     expect(rpcMock).toHaveBeenCalledWith("join_organization_via_sso");
-    expect(res.headers.get("location")).toBe("https://app.example.com/learner");
+    expect(res).toBe("/learner");
   });
 
   it("does not try to join for email sign-ins, and honours a safe next only", async () => {
     exchangeMock.mockResolvedValue({ data: { user: { id: "u1", identities: [{ provider: "email" }] } }, error: null });
-    const ok = await callback(req("code=abc&next=/reset-password"));
+    const ok = await location("code=abc&next=/reset-password");
     expect(rpcMock).not.toHaveBeenCalled();
-    expect(ok.headers.get("location")).toBe("https://app.example.com/reset-password");
-    const unsafe = await callback(req("code=abc&next=//evil.com"));
-    expect(unsafe.headers.get("location")).toBe("https://app.example.com/learner");
+    expect(ok).toBe("/reset-password");
+    const unsafe = await location("code=abc&next=//evil.com");
+    expect(unsafe).toBe("/learner");
   });
 
   it("a failed join never blocks sign-in", async () => {
     exchangeMock.mockResolvedValue({ data: { user: { id: "u1", identities: [{ provider: "google" }] } }, error: null });
     rpcMock.mockResolvedValue({ data: null, error: { message: "boom" } });
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await callback(req("code=abc&sso=google"));
-    expect(res.headers.get("location")).toBe("https://app.example.com/learner");
+    const res = await location("code=abc&sso=google");
+    expect(res).toBe("/learner");
   });
 
   it("failed Google sign-ins go back to login; failed email links keep their own pages", async () => {
     exchangeMock.mockResolvedValue({ data: { user: null }, error: { message: "bad code" } });
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect((await callback(req("code=bad&sso=google"))).headers.get("location")).toBe("https://app.example.com/login?error=sso_failed");
-    expect((await callback(req("sso=google&error=access_denied"))).headers.get("location")).toBe("https://app.example.com/login?error=sso_failed");
-    expect((await callback(req("code=bad&next=/reset-password"))).headers.get("location")).toBe("https://app.example.com/forgot-password?error=link_invalid");
-    expect((await callback(req("code=bad"))).headers.get("location")).toBe("https://app.example.com/verify-email?error=link_invalid");
+    expect(await location("code=bad&sso=google")).toBe("/login?error=sso_failed");
+    expect(await location("sso=google&error=access_denied")).toBe("/login?error=sso_failed");
+    expect(await location("code=bad&next=/reset-password")).toBe("/forgot-password?error=link_invalid");
+    expect(await location("code=bad")).toBe("/verify-email?error=link_invalid");
   });
 });
