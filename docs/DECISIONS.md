@@ -480,7 +480,7 @@ Instructors' column grants on `course_versions.price_cents` and `currency` are r
 **Reason:** Postgres now listens on localhost only (ADR-047), so GitHub cannot reach it; the old workflow had failed all 12 of its runs. This repository is also public, so anyone signed in to GitHub could have downloaded a dump uploaded as a workflow artifact. restic was chosen over plain copies because uploads keep their content type in extended attributes, and because unchanged course files are stored once however many nights are kept. The user approved the setup on 2026-12-31.
 
 **Consequences:**
-- The backups share a disk with the data they protect. Only Hostinger's weekly copy of the whole server leaves it, so losing the server can cost up to a week. A `restic copy` to a second place closes this gap once the user picks one.
+- The backups share a disk with the data they protect. Only Hostinger's weekly copy of the whole server leaves it, so losing the server can cost up to a week. A daily copy elsewhere would close this gap; the user put it on hold until there are real users (2026-12-31).
 - `lernoviq-restore-test` proves a restore in a container without network access; run it after every Supabase upgrade. Its first run showed that one role is created by the Realtime service and not by the database image, which is why roles are dumped separately.
 - Deploys do not copy the two scripts to the server; `docs/RUNBOOKS.md` has the commands.
 

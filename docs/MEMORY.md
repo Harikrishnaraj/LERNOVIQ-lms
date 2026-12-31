@@ -622,6 +622,9 @@ This follows the final workflow in the supplied guide.
 ## T-249 — backups after the move to self-hosted Supabase (2026-12-31)
 
 - ADR-048: nightly restic snapshots on the VPS, restore tested the same day. This replaces the earlier T-249 note about `.github/workflows/backup.yml` and the `SUPABASE_DB_URL` secret, which was never set.
-- **Open:** a daily copy off the server; the user has not picked a place yet. Hostinger's weekly copies contain the
-  nightly snapshots, so deleted data can last up to 45 days while the privacy page says 30 (`docs/RETENTION.md` §5).
+- **On hold until there are real users** (user decision, 2026-12-31): a daily copy off the server. The choices were
+  Backblaze B2 (free up to 10 GB; a new provider to name on the privacy page, and the backup key must be saved off the
+  server) and Hostinger daily backups (paid, no new provider).
+- **Open:** Hostinger's weekly copies contain the nightly snapshots, so deleted data can last up to 45 days while the
+  privacy page says 30 (`docs/RETENTION.md` §5).
 - The VPS runs Ubuntu 26.04 with the Rust coreutils, where `install /dev/stdin <existing file>` fails. Try server scripts on the server itself.

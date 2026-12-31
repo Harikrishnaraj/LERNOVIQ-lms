@@ -87,7 +87,7 @@ The Supabase stack lives in `/opt/supabase`, separate from this one. Go live in 
 
 4. **Deploy** (push to `main`), then check that `https://supabase.lernoviq.com/auth/v1/health` answers and `https://supabase.lernoviq.com/` returns 404.
 5. **Supabase settings** in `/opt/supabase/.env`: `SUPABASE_PUBLIC_URL=https://supabase.lernoviq.com`, `API_EXTERNAL_URL=https://supabase.lernoviq.com/auth/v1`, `SITE_URL=https://lms.lernoviq.com`, `ADDITIONAL_REDIRECT_URLS=https://lms.lernoviq.com/**`, SMTP and Google. Recreate the stack.
-6. **Before real use:** remove the seed accounts, set up backups (`docs/RUNBOOKS.md`), and create the real admin.
+6. **Before real use:** remove the seed accounts, set up backups (`docs/RUNBOOKS.md`), decide on a daily backup copy off the server (on hold, ADR-048), and create the real admin.
 7. **Switch:** set the three `PROD_SUPABASE_*` secrets to the new instance and re-run the deploy. The URL is built into the image, so a restart alone is not enough.
 
 Never publish a Supabase port on `0.0.0.0`: Docker bypasses `ufw`.
